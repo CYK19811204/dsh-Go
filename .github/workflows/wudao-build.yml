@@ -24,7 +24,7 @@ jobs:
       - name: Build APK
         run: |
           source tooling/env.sh
-          DSH_BETA_TOKEN_FILE= bash tooling/build-apk.sh -f arm64 --keep-daemon
+          DSH_BETA_TOKEN_FILE= bash tooling/build-apk.sh -f arm64 --keep-daemon --no-companion
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
