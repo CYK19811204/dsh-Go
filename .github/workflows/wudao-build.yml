@@ -1,0 +1,29 @@
+name: Build WudaoAI APK
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          df -h
+      - name: Setup toolchain
+        run: bash tooling/setup-toolchain.sh
+      - name: Build runtime
+        run: |
+          source tooling/env.sh
+          bash runtime/build-runtime.sh arm64-v8a
+      - name: Build APK
+        run: |
+          source tooling/env.sh
+          DSH_BETA_TOKEN_FILE= bash tooling/build-apk.sh -f arm64 --keep-daemon
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WudaoAI-APK
+          path: app/build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error
